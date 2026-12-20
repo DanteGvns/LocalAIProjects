@@ -4,7 +4,7 @@ from queue import Empty, Queue
 from threading import Thread
 from tkinter import ttk
 
-from OfflineHandler import ask
+from OfflineHandler import ask_with_thread
 
 
 class OfflineChatGUI:
@@ -25,7 +25,13 @@ class OfflineChatGUI:
 
         self._responses = Queue()
         self._is_generating = False
-        self.model_var = tk.StringVar(value="qwen2.5-coder:3b")
+        self.model_var = tk.StringVar(value="llama3.1:8b")
+        # Create dropdown with llama.cpp models
+        self.model_menu = ttk.Combobox(self.header_frame, textvariable=self.model_var,
+                                       values=["llama3.1:8b", "gemma2:9b", "phi-3:mini"],
+                                       state="readonly", width=28)
+        self.model_menu.grid(row=1, column=0, padx=5, pady=5)
+        self.model_menu.bind("<<ComboboxSelected>>", self._on_model_selected)
         self.status_var = tk.StringVar(value="Ready")
 
         self._configure_styles()

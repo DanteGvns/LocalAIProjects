@@ -1,13 +1,13 @@
-import ollama
+import os
+from llama_cpp_client import LlamaClient, ask
+from threading import Thread
 
-#define the data and model
 
-def ask(model: str, prompt: str) -> str:
-    messages = [
-        {"role": "system", "content": "You are a helpful assistant."},
-        {"role": "user", "content": prompt},
-    ]
-
-    response = ollama.chat(model=model, messages=messages)
-    return response["message"]["content"]
+def ask_with_thread(model: str, prompt: str) -> str:
+    """Ask a question using llama.cpp with threading support."""
+    try:
+        response = ask(model, prompt)
+        return response
+    except Exception as e:
+        raise Exception(f"Error: {str(e)}")
 
