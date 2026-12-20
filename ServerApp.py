@@ -1,5 +1,5 @@
 import socket
-from llama_cpp_standalone_client import LlamaStandaloneClient
+from llama_cpp_client import ask
 
 import signal
 signal.signal(signal.SIGINT, signal.SIG_DFL)
@@ -9,8 +9,6 @@ BUFFER_SIZE = 4096
 
 
 def main():
-    client = LlamaStandaloneClient()
-    
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as server_socket:
         server_socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         server_socket.bind(("", PORT))
@@ -25,14 +23,10 @@ def main():
                 with connection_socket:
                     try:
                         prompt = connection_socket.recv(BUFFER_SIZE).decode("utf-8")
-                        response = client.chat(
-                            client.get_available_models()[0] if client.get_available_models() else "llama3.1:8b",
-                            prompt
-                        )
+                        response = ask("llama3.1:8b", prompt)
                         connection_socket.sendall(response.encode("utf-8"))
                     except Exception as error:
                         print(f"Client error: {error}")
-                        connection_socket.sendall(f"Error: {error}".encode("utf-8"))
 
         except KeyboardInterrupt:
             print("\nServer shutting down...")
