@@ -1,5 +1,5 @@
 import socket
-from llama_cpp_client import ask
+from OllamaClient import ask
 
 import signal
 signal.signal(signal.SIGINT, signal.SIG_DFL)
@@ -23,7 +23,7 @@ def main():
                 with connection_socket:
                     try:
                         prompt = connection_socket.recv(BUFFER_SIZE).decode("utf-8")
-                        response = ask("llama3.1:8b", prompt)
+                        response = ask("qwen2.5-coder:3b", prompt)
                         connection_socket.sendall(response.encode("utf-8"))
                     except Exception as error:
                         print(f"Client error: {error}")
