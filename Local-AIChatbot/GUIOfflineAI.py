@@ -230,6 +230,7 @@ class OfflineChatGUI:
         )
         self.entry.grid(row=0, column=0, sticky=tk.EW, padx=(0, 12))
         self.entry.bind("<Control-Return>", self.send_message)
+        self.entry.bind("<Control-l>", self.clear_chat)
 
         self.send_button = ttk.Button(
             composer, text="Send", style="Accent.TButton", command=self.send_message
@@ -238,7 +239,7 @@ class OfflineChatGUI:
 
         ttk.Label(
             composer,
-            text="Ctrl+Enter to send",
+            text="Ctrl+Enter to send, Ctrl+L to clear",
             style="Muted.TLabel",
         ).grid(row=1, column=0, sticky=tk.W, pady=(7, 0))
 
