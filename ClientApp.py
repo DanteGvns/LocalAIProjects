@@ -1,11 +1,12 @@
 import socket
+from llama_cpp_standalone_client import LlamaStandaloneClient
 
 PORT = 54783
 BUFFER_SIZE = 4096
 
 
 def main():
-    client_socket = None
+    client = None
 
     try:
         ip_address = input("Please enter the server's IP address: ")

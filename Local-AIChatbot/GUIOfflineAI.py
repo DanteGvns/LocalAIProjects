@@ -1,10 +1,11 @@
 import tkinter as tk
 import re
+import os
 from queue import Empty, Queue
 from threading import Thread
 from tkinter import ttk
 
-from OfflineHandler import ask_with_thread
+from OfflineHandler import OfflineHandler
 
 
 class OfflineChatGUI:
@@ -26,14 +27,11 @@ class OfflineChatGUI:
         self._responses = Queue()
         self._is_generating = False
         self.model_var = tk.StringVar(value="llama3.1:8b")
-        # Create dropdown with llama.cpp models
-        self.model_menu = ttk.Combobox(self.header_frame, textvariable=self.model_var,
-                                       values=["llama3.1:8b", "gemma2:9b", "phi-3:mini"],
-                                       state="readonly", width=28)
-        self.model_menu.grid(row=1, column=0, padx=5, pady=5)
-        self.model_menu.bind("<<ComboboxSelected>>", self._on_model_selected)
         self.status_var = tk.StringVar(value="Ready")
 
+        # Initialize OfflineHandler
+        self.handler = OfflineHandler()
+        
         self._configure_styles()
         self._build_header()
         self._build_chat()
@@ -269,11 +267,15 @@ class OfflineChatGUI:
         return "break"
 
     def _request_response(self, model, user_text):
-        try:
-            response = ask(model, user_text)
-            self._responses.put((True, model, response))
-        except Exception as error:
-            self._responses.put((False, model, str(error)))
+        """Submit a request to the assistant."""
+        self._is_generating = True
+        self.status_var.set(f"Generating with {model}...")
+        self.entry.config(state="disabled")
+        self.entry.delete(0, tk.END)
+        self._append_chat("user", user_text)
+        
+        # Use ask_with_thread from OfflineHandler (model is already set in handler)
+        self.handler.ask_with_thread(user_text)
 
     def _poll_responses(self):
         try:
